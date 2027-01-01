@@ -1,0 +1,23 @@
+# One server, with automatic HTTPS. See DEPLOY.md.
+services:
+  shop:
+    build: .
+    restart: unless-stopped
+    environment:
+      APP_ORIGIN: https://${DOMAIN:-muganloom.com}
+      TRUST_PROXY: "1"
+    volumes:
+      - shop-data:/data
+  web:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [shop]
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:-muganloom.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+volumes:
+  shop-data:
+  caddy-data:
